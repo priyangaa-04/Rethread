@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rethread prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4ece7;--app:#fff;--ink:#1c3b2e;--mute:#5d7468;--card:#eaf3ed;--line:#cfe0d5;--dark:#1f4d3a;--onDark:#fff;--donate:#c0504a;--swap:#2a8c8c;--repair:#f0a73a;--recycle:#2e8b62;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a15;--app:#16241d;--ink:#e6f1ea;--mute:#9db5a8;--card:#1f3329;--line:#2c4639;--dark:#2e8b62}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Lato,system-ui,sans-serif;display:flex;justify-content:center;align-items:center}
+h1,h2{font-family:"Noto Serif",Georgia,serif;margin:0}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--repair);outline-offset:2px}
+.phone{width:100%;max-width:400px;height:100%;max-height:780px;background:var(--app);display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media (min-width:500px){.phone{height:760px;border-radius:36px;border:8px solid #11261c;box-shadow:0 20px 50px rgba(0,0,0,.25)}}
+.top{background:var(--dark);color:var(--onDark);padding:18px 20px 16px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;flex:1}
+.back{background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:32px;height:32px;font-size:16px}
+.pts{background:var(--repair);color:#2b1d00;border-radius:99px;padding:4px 11px;font-weight:700;font-size:13px}
+.main{flex:1;overflow-y:auto;padding:18px 20px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px;line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border-radius:16px;color:#fff;padding:18px 12px;text-align:center;font-weight:700;font-size:15px}
+.opt i{display:block;font-style:normal;font-size:28px;margin-bottom:6px}
+.donate{background:var(--donate)}.swap{background:var(--swap)}.repair{background:var(--repair);color:#2b1d00}.recycle{background:var(--recycle)}
+.cta{width:100%;background:var(--dark);color:#fff;border-radius:14px;padding:15px;font-weight:700;font-size:16px;margin-top:16px}
+.cta:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:var(--card);color:var(--ink)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
+.drop{border:2px dashed var(--line);border-radius:16px;height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--mute);background:var(--card);overflow:hidden;cursor:pointer;text-align:center;font-size:14px}
+.drop img{width:100%;height:100%;object-fit:cover}
+.lbl{font-weight:700;margin:16px 0 8px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--dark);color:#fff}
+.rec{display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px;color:#fff;margin-bottom:10px;width:100%;text-align:left}
+.rec i{font-style:normal;font-size:26px}
+.rec b{display:block;font-size:16px}.rec small{opacity:.92;font-size:13px}
+.rec .tag{margin-left:auto;background:rgba(255,255,255,.25);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700}
+.spin{text-align:center;padding:60px 0;color:var(--mute)}
+.spin:before{content:"";display:block;width:34px;height:34px;margin:0 auto 14px;border:4px solid var(--line);border-top-color:var(--recycle);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin:before{animation:none}}
+.place{display:flex;gap:10px;align-items:center;width:100%;text-align:left;color:var(--ink);background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;border:2px solid transparent}
+.place[aria-pressed=true]{border-color:var(--recycle)}
+.place small{color:var(--mute);display:block}
+.place em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border-radius:14px;padding:14px}
+.stat b{font-size:28px;display:block;font-family:"Noto Serif",Georgia,serif}
+.stat span{color:var(--mute);font-size:13px}
+.hero{background:var(--dark);color:#fff;border-radius:16px;padding:16px;margin-top:10px}
+.hero h2{font-size:17px}.hero p{margin:6px 0 0;font-size:13px;opacity:.9;line-height:1.4}
+.toast{background:var(--recycle);color:#fff;border-radius:12px;padding:12px;font-weight:700;margin-bottom:12px;font-size:14px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px}.sw{width:64px;height:64px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif",Georgia,serif;font-size:13px;color:#fff;overflow:hidden}.sw img{width:100%;height:100%;object-fit:cover}.ib{flex:1;min-width:0}.ib small{display:block;color:var(--mute);font-size:12px;line-height:1.35}.mini{background:var(--swap);color:#fff;border-radius:10px;padding:9px 10px;font-size:12px;font-weight:700;flex:none}.mini.ok{background:var(--recycle)}.st{color:var(--mute);font-size:12px;flex:none}.mine{display:flex;gap:12px;align-items:center}.note{background:var(--repair);color:#2b1d00;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--app)}
+.nav button{flex:1;background:none;color:var(--mute);padding:10px 0 12px;font-size:11px}
+.nav button[aria-current=page]{color:var(--recycle);font-weight:700}
+.nav i{display:block;font-style:normal;font-size:18px}
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script>
+const OPT={
+ donate:{n:"Donate",i:"♥",c:"donate",pts:20,d:"Give it to someone who will wear it",place:["Goodwill Drop Box","Hope Closet","Community Fridge & Wardrobe"],verb:"Schedule pickup"},
+ swap:{n:"Swap",i:"⇄",c:"swap",pts:15,d:"Trade it for something new to you",place:["Neighbourhood Swap Shelf","Campus Swap Meet","Thread Exchange Café"],verb:"Request swap"},
+ repair:{n:"Repair",i:"✂",c:"repair",pts:25,d:"Fix it and keep wearing it",place:["Stitch & Co Tailors","Mend Corner","Repair Café"],verb:"Book repair"},
+ recycle:{n:"Recycle",i:"♻",c:"recycle",pts:10,d:"Turn the fabric into new material",place:["Textile Recycling Bin","Fibre Cycle Centre","Fabric Return Point"],verb:"Schedule drop-off"}};
+const TYPES=["Shirt / top","Jeans / pants","Jacket","Dress","Other"];
+const CONDS=["Like new","Good","Worn","Torn or stained"];
+// Simple rules first, AI later (per tech stack slide)
+function rank(type,cond){
+ const r={"Like new":["donate","swap","repair","recycle"],"Good":["swap","donate","repair","recycle"],
+  "Worn":["repair","swap","recycle","donate"],"Torn or stained":["repair","recycle","swap","donate"]}[cond].slice();
+ if(cond==="Torn or stained"&&type==="Other")r.sort((a)=>a==="recycle"?-1:1);
+ return r;}
+const S={screen:"home",img:null,type:null,cond:null,recs:[],pick:null,place:null,when:"Tomorrow",
+ stats:{reused:24,donated:12,recycled:8,points:340},done:false,busy:false,filter:"All",mine:null,req:{},msg:"",
+ market:[
+ {id:1,name:"Denim trucker jacket",type:"Jacket",size:"M",cond:"Good",owner:"Maya",d:0.8,c:"#2a6f9e",g:"Coat"},
+ {id:2,name:"Linen button-down",type:"Shirt / top",size:"L",cond:"Like new",owner:"Arjun",d:1.2,c:"#b98a4a",g:"Top"},
+ {id:3,name:"Floral midi dress",type:"Dress",size:"S",cond:"Like new",owner:"Priya",d:1.9,c:"#c0504a",g:"Dress"},
+ {id:4,name:"Straight-leg jeans",type:"Jeans / pants",size:"32",cond:"Good",owner:"Sam",d:2.4,c:"#3b4f8a",g:"Jeans"},
+ {id:5,name:"Wool cardigan",type:"Shirt / top",size:"M",cond:"Good",owner:"Lena",d:3.1,c:"#7a5c8a",g:"Top"},
+ {id:6,name:"Rain shell",type:"Jacket",size:"L",cond:"Worn",owner:"Dev",d:3.6,c:"#2e8b62",g:"Coat"}]};
+const $=s=>document.getElementById(s);
+const TITLES={home:"Rethread",upload:"Upload clothes",rec:"Smart recommendation",action:"Choose action",dash:"Impact dashboard",swap:"Swap marketplace"};
+const TABS=[["home","⌂","Home"],["upload","◉","Upload"],["rec","★","Suggest"],["action","➤","Action"],["swap","⇄","Swap"],["dash","▦","Impact"]];
+function go(s){S.screen=s;if(s==="home"){S.done=false}render();}
+function render(){
+ const sc=S.screen;let h=`<div class="top">${sc!=="home"?'<button class="back" aria-label="Back" onclick="back()">‹</button>':""}<h1>${TITLES[sc]}</h1><span class="pts" aria-label="Eco Points">${S.stats.points} pts</span></div><div class="main">${views[sc]()}</div>`;
+ h+=`<nav class="nav" aria-label="Screens">${TABS.map(t=>`<button ${t[0]===sc?'aria-current="page"':""} onclick="tab('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join("")}</nav>`;
+ $("app").innerHTML=h;
+}
+function back(){go({upload:"home",rec:"upload",action:"rec",dash:"home",swap:"home"}[S.screen]);}
+function tab(t){if(t==="rec"&&!S.recs.length)return go("upload");if(t==="action"&&!S.pick)return go(S.recs.length?"rec":"upload");go(t);}
+const views={
+ home(){return `<p class="sub">Give every garment a second life. Pick a route, or upload a photo and we’ll suggest the best one.</p>
+ <div class="grid">${Object.keys(OPT).map(k=>`<button class="opt ${OPT[k].c}" onclick="quick('${k}')"><i>${OPT[k].i}</i>${OPT[k].n}</button>`).join("")}</div>
+ <button class="cta" onclick="go('upload')">Upload clothes</button><button class="cta ghost" onclick="go('swap')">Browse swap marketplace</button>
+ <div class="hero"><h2>${S.stats.reused+S.stats.donated+S.stats.recycled} garments kept out of landfill</h2><p>Every donate, swap, repair or recycle action earns Eco Points.</p></div>`},
+ upload(){const ok=S.type&&S.cond;return `<label class="drop" tabindex="0">${S.img?`<img src="${S.img}" alt="Your clothing photo">`:"<b>Tap to upload a photo</b><span>Camera or gallery</span>"}<input type="file" accept="image/*" hidden onchange="photo(this)"></label>
+ <div class="lbl">Type</div><div class="chips">${TYPES.map(t=>`<button class="chip" aria-pressed="${S.type===t}" onclick="S.type='${t}';render()">${t}</button>`).join("")}</div>
+ <div class="lbl">Condition</div><div class="chips">${CONDS.map(t=>`<button class="chip" aria-pressed="${S.cond===t}" onclick="S.cond='${t}';render()">${t}</button>`).join("")}</div>
+ <button class="cta" ${ok?"":"disabled"} onclick="analyze()">Analyze</button><button class="cta ghost" ${ok?"":"disabled"} onclick="listMine()">List for swap</button>`},
+ rec(){if(S.busy)return '<div class="spin">Checking condition…</div>';
+  if(!S.recs.length)return '<p class="sub">Upload a photo and choose type and condition first.</p><button class="cta" onclick="go(\'upload\')">Upload clothes</button>';
+  return `<p class="sub">${S.type}, ${S.cond.toLowerCase()}. Here’s the best second life, in order.</p>`+S.recs.map((k,i)=>`<button class="rec ${OPT[k].c}" onclick="choose('${k}')"><i>${OPT[k].i}</i><span><b>${OPT[k].n}</b><small>${OPT[k].d}</small></span>${i===0?'<span class="tag">Best match</span>':""}</button>`).join("")},
+ action(){const o=OPT[S.pick];if(!o)return "";
+  if(S.done)return `<div class="toast">${o.n} confirmed. +${o.pts} Eco Points earned.</div><div class="card"><b>${S.place}</b><br><small>${S.when}</small></div>${S.pick==="swap"?'<button class="cta" onclick="go(\'swap\')">Browse swap marketplace</button>':""}<button class="cta" onclick="go('dash')">See your impact</button><button class="cta ghost" onclick="reset()">Add another item</button>`;
+  return `<p class="sub">${o.n}: pick a nearby spot, then a time.</p>${o.place.map((p,i)=>`<button class="place" aria-pressed="${S.place===p}" onclick="S.place='${p.replace(/'/g,"\\'")}';render()"><span><b>${p}</b><small>${(0.4+i*0.9).toFixed(1)} km away</small></span><em>${["Open","Open","Closes 6 pm"][i]}</em></button>`).join("")}
+  <div class="lbl">${o.verb}</div><div class="chips">${["Today","Tomorrow","Saturday"].map(w=>`<button class="chip" aria-pressed="${S.when===w}" onclick="S.when='${w}';render()">${w}</button>`).join("")}</div>
+  <button class="cta" ${S.place?"":"disabled"} onclick="confirmAct()">${o.verb}</button>`},
+ swap(){const f=S.filter,list=S.market.filter(m=>f==="All"||m.type===f);
+  const mine=S.mine?`<div class="card mine"><div class="sw" style="background:#2e8b62">${S.mine.img?`<img src="${S.mine.img}" alt="Your item">`:"You"}</div><div><b>Your listing</b><br><small>${S.mine.type}, ${S.mine.cond.toLowerCase()}</small></div></div>`:`<div class="card"><b>Nothing listed yet</b><p class="sub" style="margin:6px 0 10px">List an item to offer it in a swap.</p><button class="cta ghost" style="margin:0;background:var(--bg)" onclick="go('upload')">List an item</button></div>`;
+  const btn=m=>{const r=S.req[m.id];return r==="pending"?'<span class="st">Waiting for reply</span>':r==="accepted"?`<button class="mini ok" onclick="finish(${m.id})">Confirm swap</button>`:`<button class="mini" onclick="offer(${m.id})">Offer swap</button>`};
+  return (S.msg?`<div class="note">${S.msg}</div>`:"")+mine+`<div class="chips" style="margin:12px 0">${["All","Shirt / top","Jeans / pants","Jacket","Dress"].map(t=>`<button class="chip" aria-pressed="${f===t}" onclick="S.filter='${t}';render()">${t}</button>`).join("")}</div>`+(list.length?list.map(m=>`<div class="item"><div class="sw" style="background:${m.c}">${m.g}</div><div class="ib"><b>${m.name}</b><small>${m.type}, size ${m.size}, ${m.cond.toLowerCase()}</small><small>${m.owner}, ${m.d} km away</small></div>${btn(m)}</div>`).join(""):'<p class="sub">No items in this category yet. Try another filter.</p>')},
+ dash(){const s=S.stats;return `<div class="stats"><div class="stat"><b>${s.reused}</b><span>Clothes reused</span></div><div class="stat"><b>${s.donated}</b><span>Clothes donated</span></div><div class="stat"><b>${s.recycled}</b><span>Clothes recycled</span></div><div class="stat"><b>${s.points}</b><span>Eco Points</span></div></div>
+ <div class="hero"><h2>Waste reduced + Eco Points</h2><p>Every action you finish adds to these numbers. Starting figures are sample data.</p></div><button class="cta" onclick="go('home')">Back to home</button>`}
+};
+function photo(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{S.img=e.target.result;render()};r.readAsDataURL(f);}
+function quick(k){S.recs=[k];S.pick=k;S.place=null;S.done=false;go("action");}
+function analyze(){S.busy=true;S.pick=null;S.place=null;S.done=false;S.screen="rec";render();
+ setTimeout(()=>{S.busy=false;S.recs=rank(S.type,S.cond);render();},1100);}
+function choose(k){S.pick=k;S.place=null;S.done=false;go("action");}
+function confirmAct(){const k=S.pick,s=S.stats;s.points+=OPT[k].pts;
+ if(k==="donate")s.donated++;else if(k==="recycle")s.recycled++;else s.reused++;
+ S.done=true;render();}
+function reset(){S.img=S.type=S.cond=S.pick=S.place=null;S.recs=[];S.done=false;go("upload");}
+function listMine(){S.mine={type:S.type,cond:S.cond,img:S.img};S.msg="Listed. Now browse and offer a swap.";go("swap");}
+function offer(id){if(!S.mine){S.msg="List your own item first to offer a swap.";return render();}
+ S.msg="";S.req[id]="pending";render();
+ setTimeout(()=>{if(S.req[id]==="pending"){S.req[id]="accepted";if(S.screen==="swap")render();}},1500);}
+function finish(id){const m=S.market.find(x=>x.id===id);S.market=S.market.filter(x=>x.id!==id);
+ S.stats.points+=OPT.swap.pts;S.stats.reused++;S.mine=null;S.req={};
+ S.msg=`Swap complete with ${m.owner}. +${OPT.swap.pts} Eco Points.`;render();}
+render();
+</script>
+</body>
+</html>
